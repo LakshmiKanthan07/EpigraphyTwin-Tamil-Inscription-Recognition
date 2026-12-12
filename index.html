@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EpigraphyTwin – Ancient Tamil Inscription Digital Twin Portal</title>
+  <meta name="description" content="AI-powered AR/VR Digital Twin platform for preserving and deciphering 8th-century ancient Tamil stone inscriptions." />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Tamil:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div id="app">
+    <!-- Ambient Background -->
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+    <div class="bg-grid"></div>
+
+    <!-- ═══════════════ NAVBAR ═══════════════ -->
+    <nav class="navbar" id="navbar">
+      <div class="nav-logo">
+        <div class="logo-icon"><i data-lucide="gem"></i></div>
+        <span class="logo-text">EpigraphyTwin</span>
+      </div>
+      <ul class="nav-links">
+        <li><a href="#hero" class="nav-link active" data-section="hero">Home</a></li>
+        <li><a href="#twin" class="nav-link" data-section="twin">Digital Twin</a></li>
+        <li><a href="#pipeline" class="nav-link" data-section="pipeline">AI Pipeline</a></li>
+        <li><a href="#gallery" class="nav-link" data-section="gallery">Gallery</a></li>
+        <li><a href="#about" class="nav-link" data-section="about">About</a></li>
+      </ul>
+      <div class="nav-actions">
+        <span class="api-status" id="api-status"><span class="dot"></span> Checking API...</span>
+        <button class="btn-primary" id="nav-analyze-btn">
+          <i data-lucide="brain-circuit"></i> Run Analysis
+        </button>
+      </div>
+    </nav>
+
+    <!-- ═══════════════ HERO ═══════════════ -->
+    <section class="hero" id="hero">
+      <div class="hero-content">
+        <div class="hero-badge"><i data-lucide="zap"></i> AI + AR/VR + Digital Twin</div>
+        <h1 class="hero-title">
+          Reviving Ancient<br/>
+          <span class="gradient-text">Tamil Inscriptions</span>
+        </h1>
+        <p class="hero-subtitle">
+          A comprehensive platform combining 3D Digital Twin reconstruction, EfficientNet-B0 character recognition,
+          and immersive AR/VR visualization for 8th-century Tamil epigraphy.
+        </p>
+        <div class="hero-cta">
+          <a href="#twin" class="btn-primary btn-lg">
+            <i data-lucide="box"></i> Open Digital Twin
+          </a>
+          <a href="#pipeline" class="btn-ghost btn-lg">
+            <i data-lucide="play-circle"></i> See AI Pipeline
+          </a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat"><span class="stat-value" id="stat-classes">27</span><span class="stat-label">Character Classes</span></div>
+          <div class="stat-divider"></div>
+          <div class="stat"><span class="stat-value" id="stat-images">310+</span><span class="stat-label">Training Images</span></div>
+          <div class="stat-divider"></div>
+          <div class="stat"><span class="stat-value">8th</span><span class="stat-label">Century CE</span></div>
+          <div class="stat-divider"></div>
+          <div class="stat"><span class="stat-value">EfficientNet</span><span class="stat-label">AI Backbone</span></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-orb-ring ring-1"></div>
+        <div class="hero-orb-ring ring-2"></div>
+        <div class="hero-orb-ring ring-3"></div>
+        <div class="hero-stone-preview" id="hero-canvas-container">
+          <div class="hero-loading"><div class="spinner"></div></div>
+        </div>
+        <div class="floating-card card-top">
+          <i data-lucide="scan-text" class="card-icon"></i>
+          <span>AI Character Recognition</span>
+          <strong>EfficientNet-B0</strong>
+        </div>
+        <div class="floating-card card-bottom">
+          <i data-lucide="cube" class="card-icon"></i>
+          <span>Digital Twin Active</span>
+          <strong>3D SfM Model</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ DIGITAL TWIN VIEWER ═══════════════ -->
+    <section class="section" id="twin">
+      <div class="section-header">
+        <div class="section-badge"><i data-lucide="box"></i> 3D Reconstruction</div>
+        <h2>Interactive Digital Twin</h2>
+        <p>Explore the photogrammetric 3D reconstruction of the 8th-century Tamil inscription. Drag to rotate, scroll to zoom.</p>
+      </div>
+
+      <div class="twin-grid">
+        <!-- Main 3D Viewer -->
+        <div class="glass-panel viewer-main">
+          <div class="panel-toolbar">
+            <div class="toolbar-left">
+              <h3><i data-lucide="monitor"></i> 3D Viewer</h3>
+            </div>
+            <div class="toolbar-right">
+              <button class="tool-btn active" id="btn-3d" title="3D View"><i data-lucide="box"></i> 3D</button>
+              <button class="tool-btn" id="btn-wireframe" title="Toggle Wireframe"><i data-lucide="grid-3x3"></i> Mesh</button>
+              <button class="tool-btn" id="btn-reset" title="Reset Camera"><i data-lucide="rotate-ccw"></i></button>
+            </div>
+          </div>
+          <div id="main-canvas-container">
+            <div class="canvas-loading" id="main-loading">
+              <div class="spinner"></div><span>Loading 3D Environment...</span>
+            </div>
+          </div>
+          <div class="viewer-statusbar">
+            <span class="status-chip success"><i data-lucide="check-circle"></i> SfM Model Loaded</span>
+            <span class="status-chip info"><i data-lucide="move-3d"></i> Drag to Rotate · Scroll to Zoom</span>
+            <span class="status-chip">Source: LiDAR + Photogrammetry</span>
+          </div>
+        </div>
+
+        <!-- Side Metadata Panel -->
+        <div class="twin-side">
+          <div class="glass-panel metadata-panel">
+            <h3><i data-lucide="info"></i> Inscription Metadata</h3>
+            <div class="meta-grid">
+              <div class="meta-item">
+                <span class="meta-label">Dynasty</span>
+                <span class="meta-value">Pallava / Early Chola</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Period</span>
+                <span class="meta-value">8th Century CE</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Script</span>
+                <span class="meta-value">Grantha-Tamil</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Material</span>
+                <span class="meta-value">Granite Stone</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Characters</span>
+                <span class="meta-value">27 Unique Classes</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Condition</span>
+                <span class="meta-value"><span class="badge-warn">Partially Eroded</span></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-panel conservation-panel">
+            <h3><i data-lucide="activity"></i> Conservation Status</h3>
+            <div class="conservation-bars">
+              <div class="con-item">
+                <div class="con-label"><span>Surface Integrity</span><span>72%</span></div>
+                <div class="con-bar"><div class="con-fill" style="width:72%; background: var(--success)"></div></div>
+              </div>
+              <div class="con-item">
+                <div class="con-label"><span>Text Legibility</span><span>58%</span></div>
+                <div class="con-bar"><div class="con-fill" style="width:58%; background: var(--warning)"></div></div>
+              </div>
+              <div class="con-item">
+                <div class="con-label"><span>3D Reconstruction</span><span>89%</span></div>
+                <div class="con-bar"><div class="con-fill" style="width:89%; background: var(--primary)"></div></div>
+              </div>
+              <div class="con-item">
+                <div class="con-label"><span>AI Confidence</span><span id="ai-confidence">–</span></div>
+                <div class="con-bar"><div class="con-fill" id="ai-confidence-bar" style="width:0%; background: var(--accent)"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-panel tamil-panel">
+            <h3><i data-lucide="languages"></i> Live Translation</h3>
+            <div class="translation-box" id="translation-box">
+              <p class="translation-placeholder">Run AI Analysis to see the recognized Tamil text and English translation here.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ AI PIPELINE ═══════════════ -->
+    <section class="section section-alt" id="pipeline">
+      <div class="section-header">
+        <div class="section-badge"><i data-lucide="brain-circuit"></i> Deep Learning</div>
+        <h2>AI Processing Pipeline</h2>
+        <p>End-to-end inscription digitization: from raw stone image to structured modern Tamil text.</p>
+      </div>
+
+      <div class="pipeline-layout">
+        <!-- Pipeline Stages -->
+        <div class="pipeline-stages">
+          <div class="pipeline-stage" id="ps-1" data-state="idle">
+            <div class="ps-connector"></div>
+            <div class="ps-node"><i data-lucide="image-down"></i></div>
+            <div class="ps-content">
+              <h4>Stage 1 — Image Acquisition</h4>
+              <p>High-resolution imaging & LiDAR point-cloud capture of stone surface.</p>
+              <div class="ps-tags"><span>SfM Photogrammetry</span><span>Terrestrial LiDAR</span></div>
+              <div class="ps-bar"><div class="ps-fill"></div></div>
+            </div>
+          </div>
+
+          <div class="pipeline-stage" id="ps-2" data-state="idle">
+            <div class="ps-connector"></div>
+            <div class="ps-node"><i data-lucide="filter"></i></div>
+            <div class="ps-content">
+              <h4>Stage 2 — Multi-Method Denoising</h4>
+              <p>Gaussian, Bilateral & NLM filtering to remove stone noise and enhance character edges.</p>
+              <div class="ps-tags"><span>NLM Filter</span><span>Bilateral</span><span>Adaptive Threshold</span></div>
+              <div class="ps-bar"><div class="ps-fill"></div></div>
+            </div>
+          </div>
+
+          <div class="pipeline-stage" id="ps-3" data-state="idle">
+            <div class="ps-connector"></div>
+            <div class="ps-node"><i data-lucide="focus"></i></div>
+            <div class="ps-content">
+              <h4>Stage 3 — Character Localization (DPB)</h4>
+              <p>Dynamic Profiling Bound method identifies bounding boxes around each epigraphic character.</p>
+              <div class="ps-tags"><span>SignaryNet</span><span>DPB Localization</span></div>
+              <div class="ps-bar"><div class="ps-fill"></div></div>
+            </div>
+          </div>
+
+          <div class="pipeline-stage" id="ps-4" data-state="idle">
+            <div class="ps-connector"></div>
+            <div class="ps-node"><i data-lucide="cpu"></i></div>
+            <div class="ps-content">
+              <h4>Stage 4 — GHTNet Recognition</h4>
+              <p>EfficientNet-B0 model trained on 8th-century Tamil Inscriptions dataset classifies each character.</p>
+              <div class="ps-tags"><span>EfficientNet-B0</span><span>Transfer Learning</span><span>27 Classes</span></div>
+              <div class="ps-bar"><div class="ps-fill"></div></div>
+            </div>
+          </div>
+
+          <div class="pipeline-stage" id="ps-5" data-state="idle">
+            <div class="ps-connector"></div>
+            <div class="ps-node"><i data-lucide="book-open"></i></div>
+            <div class="ps-content">
+              <h4>Stage 5 — Word Segmentation & Translation</h4>
+              <p>N-gram Naive Bayes segments continuous ancient script; neural MT produces modern Tamil & English.</p>
+              <div class="ps-tags"><span>N-gram NLP</span><span>Neural MT</span></div>
+              <div class="ps-bar"><div class="ps-fill"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Upload & Run Panel -->
+        <div class="pipeline-control glass-panel">
+          <h3><i data-lucide="upload"></i> Test the AI Engine</h3>
+          <p class="ctrl-sub">Upload an inscription image or use the sample below to run the complete pipeline.</p>
+
+          <div class="upload-zone" id="upload-zone">
+            <input type="file" id="file-input" accept="image/*" hidden />
+            <i data-lucide="image-plus" class="upload-icon"></i>
+            <span>Drop inscription image here</span>
+            <span class="upload-sub">or click to browse</span>
+          </div>
+
+          <div class="upload-preview hidden" id="upload-preview">
+            <img id="preview-img" src="" alt="Inscription Preview" />
+            <button class="clear-btn" id="clear-upload"><i data-lucide="x"></i></button>
+          </div>
+
+          <button class="btn-primary btn-full mt-3" id="btn-run-pipeline">
+            <i data-lucide="play"></i> Run Full AI Analysis
+          </button>
+
+          <div class="pipeline-result hidden" id="pipeline-result">
+            <div class="result-row">
+              <span class="result-label"><i data-lucide="check-circle"></i> Chars Detected</span>
+              <span class="result-val" id="res-chars">–</span>
+            </div>
+            <div class="result-row">
+              <span class="result-label"><i data-lucide="type"></i> Tamil Text</span>
+              <span class="result-val tamil-font" id="res-tamil">–</span>
+            </div>
+            <div class="result-row">
+              <span class="result-label"><i data-lucide="globe"></i> Translation</span>
+              <span class="result-val" id="res-english">–</span>
+            </div>
+            <div class="result-row">
+              <span class="result-label"><i data-lucide="bar-chart-2"></i> Confidence</span>
+              <span class="result-val" id="res-confidence">–</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ CHARACTER GALLERY ═══════════════ -->
+    <section class="section" id="gallery">
+      <div class="section-header">
+        <div class="section-badge"><i data-lucide="grid-2x2"></i> Dataset</div>
+        <h2>8th Century Tamil Character Classes</h2>
+        <p>The AI model recognizes the following 27 character classes from the Kaggle dataset.</p>
+      </div>
+      <div class="char-gallery" id="char-gallery">
+        <!-- Generated by JS -->
+      </div>
+    </section>
+
+    <!-- ═══════════════ ARCHITECTURE ═══════════════ -->
+    <section class="section section-alt" id="about">
+      <div class="section-header">
+        <div class="section-badge"><i data-lucide="layers"></i> Architecture</div>
+        <h2>System Architecture</h2>
+        <p>How the four layers integrate into a complete Digital Twin ecosystem.</p>
+      </div>
+      <div class="arch-grid">
+        <div class="arch-card glass-panel">
+          <div class="arch-icon" style="color:#f59e0b"><i data-lucide="camera"></i></div>
+          <h3>Digitization Layer</h3>
+          <p>SfM Photogrammetry + Terrestrial LiDAR capture geometric fidelity of physical inscriptions at sub-millimeter accuracy.</p>
+          <div class="arch-refs">Balasubramani 2026 · Yuadi 2026</div>
+        </div>
+        <div class="arch-card glass-panel">
+          <div class="arch-icon" style="color:#8b5cf6"><i data-lucide="cpu"></i></div>
+          <h3>AI Recognition Layer</h3>
+          <p>EfficientNet-B0 (fine-tuned) + DPB localization + N-gram NLP for end-to-end inscription decipherment.</p>
+          <div class="arch-refs">Murugan 2025 · Ezhilarasi 2025 · Sandeep 2025</div>
+        </div>
+        <div class="arch-card glass-panel">
+          <div class="arch-icon" style="color:#10b981"><i data-lucide="database"></i></div>
+          <h3>Digital Twin Hub</h3>
+          <p>Merges 3D geometry, recognized text, historical metadata and conservation status into a unified live digital replica.</p>
+          <div class="arch-refs">Dang 2023 · Guo 2025 · Zhang 2025</div>
+        </div>
+        <div class="arch-card glass-panel">
+          <div class="arch-icon" style="color:#ec4899"><i data-lucide="glasses"></i></div>
+          <h3>AR / VR Interface</h3>
+          <p>WebXR-based immersive experiences for on-site AR exploration and remote VR navigation of inscription environments.</p>
+          <div class="arch-refs">Gabel 2022 · Nunes 2025 · Asobayire 2026</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ FOOTER ═══════════════ -->
+    <footer class="footer">
+      <div class="footer-inner">
+        <div class="footer-logo">
+          <i data-lucide="gem"></i> EpigraphyTwin
+        </div>
+        <p class="footer-sub">Ancient Tamil Inscription Digital Twin · AR · VR · AI Research Platform</p>
+        <p class="footer-copy">Built on PyTorch · FastAPI · Three.js · WebXR · Based on 15 Research Papers (2021–2026)</p>
+      </div>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

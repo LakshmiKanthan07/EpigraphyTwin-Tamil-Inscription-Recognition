@@ -1,0 +1,6 @@
+data/
+temp/
+__pycache__/
+*.pyc
+*.docx
+content.txt
